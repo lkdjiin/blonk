@@ -1,7 +1,4 @@
-BOOT_DRIVE    equ 0x500
-BOOT_ADDRESS  equ 0x7c00
-SHELL_ADDRESS equ 0x9000
-
+%include "constants.nasm"
 org BOOT_ADDRESS
 bits 16
 
@@ -20,9 +17,9 @@ drive_reset:
   int 0x13
   jc drive_reset
 
-; Charger le shell à l'adresse 0x9000.
+; Charger le loader.
 ; Il est situé dans le second secteur du disque dur.
-mov ax, SHELL_ADDRESS / 16
+mov ax, LOADER_ADDRESS / 16
 mov es, ax
 xor bx, bx
 mov ah, 0x02
@@ -35,8 +32,7 @@ int 0x13
 jc drive_reset
 
 
-; Maintenant que le shell est chargé en mémoire, on y va.
-jmp 0:SHELL_ADDRESS
+jmp 0:LOADER_ADDRESS
 
 ; ----------------------------------------------------------------------
 ; Table des partitions

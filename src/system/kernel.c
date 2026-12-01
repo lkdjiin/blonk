@@ -9,8 +9,10 @@ void kernel(void)
   video_ptr[1835] = CYAN;
   video_ptr[1836] = '0';
   video_ptr[1837] = CYAN;
-  video_ptr[1838] = '9';
+  video_ptr[1838] = '1';
   video_ptr[1839] = CYAN;
+  video_ptr[1840] = '0';
+  video_ptr[1841] = CYAN;
 
   for(;;);
 }

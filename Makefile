@@ -1,10 +1,13 @@
 AS = nasm
+CC = gcc
 AFLAGS = -isrc/includes/ -f bin
+CFLAGS = -Isrc/includes -ffreestanding -fno-pie -fno-asynchronous-unwind-tables -m32 -Wall -Wextra -Werror
 MKDIR = mkdir -p
 
 PATHB = build/
 PATHR = release/
 SRCB = src/boot/
+SRCD = src/drivers/
 SRCI = src/includes/
 SRCS = src/system/
 BIN = $(addprefix $(PATHB),boot.o loader.o kernel.elf)
@@ -22,9 +25,14 @@ $(PATHB)boot.o : $(SRCB)boot.nasm $(SRCI)constants.nasm | $(PATHB)
 $(PATHB)loader.o : $(SRCB)loader.nasm $(SRCI)constants.nasm | $(PATHB)
 	$(AS) $(AFLAGS) -o $@ $<
 
-$(PATHB)kernel.elf : $(SRCS)kernel.c | $(PATHB)
-	gcc -ffreestanding -fno-pie -fno-asynchronous-unwind-tables -m32 -Wall -c $< -o $(PATHB)kernel.o
-	ld -m elf_i386 -e kernel -Ttext 0x9000 -o $@ $(PATHB)kernel.o
+$(PATHB)console.o : $(SRCD)console.c $(SRCI)console.h | $(PATHB)
+	$(CC) $(CFLAGS) -c $< -o $(PATHB)console.o
+
+$(PATHB)kernel.o : $(SRCS)kernel.c | $(PATHB)
+	$(CC) $(CFLAGS) -c $< -o $(PATHB)kernel.o
+
+$(PATHB)kernel.elf : $(PATHB)kernel.o $(PATHB)console.o
+	ld -m elf_i386 -e kernel -Ttext 0x9000 -o $@ $(PATHB)kernel.o $(PATHB)console.o
 
 $(IMAGE): $(BIN) | $(PATHR)
 	cat $(BIN) > $(IMAGE)

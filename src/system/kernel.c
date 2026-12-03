@@ -1,9 +1,10 @@
-#define VGA  0xb8000
-#define CYAN 3
+#include "console.h"
 
 void kernel(void)
 {
   char *video_ptr = (char*)VGA;
+
+  cls();
 
   video_ptr[1834] = '0';
   video_ptr[1835] = CYAN;
@@ -11,7 +12,7 @@ void kernel(void)
   video_ptr[1837] = CYAN;
   video_ptr[1838] = '1';
   video_ptr[1839] = CYAN;
-  video_ptr[1840] = '1';
+  video_ptr[1840] = '2';
   video_ptr[1841] = CYAN;
 
   for(;;);

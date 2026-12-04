@@ -25,42 +25,46 @@ call read_sector
 mov eax, [BOOT_ADDRESS + ELF_ENTRY_OFFSET]
 mov [kernel_entry_point], eax
 
-; Trouver le segment exécutable
-mov bx, ELF_PHT
-find_exec:
-  mov eax, [es:bx+ELF_PHT_FLAGS_OFFSET]
-  and eax, 1
-  jnz .extract_data
-  add bx, ELF_PHT_ENTRY_SIZE
-  jmp find_exec
-.extract_data:
-  mov eax, [es:bx+ELF_PHT_START_OFFSET]
-  mov [kernel_image_start], eax
-  mov eax, [es:bx+ELF_PHT_ADDRESS_OFFSET]
-  mov [kernel_address], eax
-  mov eax, [es:bx+ELF_PHT_SIZE_OFFSET]
-  mov [kernel_size], eax
-
-; Maintenant il faut calculer le premier secteur du programme.
-; kernel_image_start est toujours un multiple de 512 puisque le linker
-; aligne tous les segments sur 4 Ko par défaut.
+; Parcourir la table des descriptions de segments et charger ceux qui
+; nous intéressent :
+; - le code, flags == 5 (lecture + exécution)
+; - les constantes, flags == 4 (lecture seule), en excluant celle de
+;   l'offset 0 qui ne contient que l'entête ELF
 ;
-; Sx : le secteur à trouver, le 1er du programme
-; Se : 1er secteur du fichier ELF (codé en dur, c'est 3)
-; So = kernel_image_start / 512, l'offset en secteur dans le fichier ELF
-; Sx = So + Se
-mov eax, [kernel_image_start]
-shr eax, 9 ; Division par 512
-add eax, 3 ; Sx est trouvé
-mov [kernel_start_sector], al ; On le sauvegarde
-
-; On peut charger le programme
-mov eax, [kernel_address]
-shr eax, 4 ; Division par 16 pour trouver le segment
-mov es, ax
-xor bx, bx
-mov cl, [kernel_start_sector]
-call read_sector
+mov bx, ELF_PHT
+mov cx, [BOOT_ADDRESS + ELF_PH_NUM_OFFSET] ; nombre de descriptions
+scan_segments:
+  mov eax, [es:bx+ELF_PHT_FLAGS_OFFSET]
+  cmp eax, 5 ; du code ?
+  je .load_segment
+  cmp eax, 4 ; des constantes ?
+  jne .next
+  mov eax, [es:bx+ELF_PHT_START_OFFSET]
+  test eax, eax ; à l'offset 0, c'est l'entête ELF, on laisse tomber
+  jz .next
+.load_segment:
+  push cx ; le compteur de descriptions
+  push es ; la mémoire de l'entête ELF
+  push bx ; la position dans la table
+  ; Calculer le premier secteur dans le fichier ELF
+  ; Formule : (3) + offset en secteurs du segment (offset / 512)
+  mov eax, [es:bx+ELF_PHT_START_OFFSET]
+  shr eax, 9 ; Division par 512
+  add eax, 3
+  mov cl, al
+  ; Charger le segment à l'adresse voulue
+  mov eax, [es:bx+ELF_PHT_ADDRESS_OFFSET]
+  shr eax, 4 ; Division par 16 pour trouver le segment mémoire
+  mov es, ax
+  xor bx, bx
+  call read_sector
+  pop bx
+  pop es
+  pop cx
+.next:
+  add bx, ELF_PHT_ENTRY_SIZE
+  dec cx
+  jnz scan_segments
 
 ; Il faudrait maintenant regarder la taille du programme et charger les
 ; autres secteurs si besoin. Mais actuellement on sait que le programme
@@ -121,10 +125,6 @@ read_sector:
 ; ----------------------------------------------------------------------
 
 kernel_entry_point: dd 0
-kernel_image_start: dd 0
-kernel_address: dd 0
-kernel_size: dd 0
-kernel_start_sector: db 0
 
 
 ; ----------------------------------------------------------------------

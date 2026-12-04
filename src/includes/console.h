@@ -7,6 +7,10 @@
 #define CYAN  0x3
 #define WHITE 0xf
 
+#include <stddef.h>
+#include <stdint.h>
+
 void cls(void);
+size_t print(const char*);
 
 #endif /* !BLONK_CONSOLE_H */

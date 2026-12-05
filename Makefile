@@ -28,11 +28,14 @@ $(PATHB)loader.o : $(SRCB)loader.nasm $(SRCI)constants.nasm | $(PATHB)
 $(PATHB)console.o : $(SRCD)console.c $(SRCI)console.h | $(PATHB)
 	$(CC) $(CFLAGS) -c $< -o $(PATHB)console.o
 
+$(PATHB)ports.o : $(SRCD)ports.c $(SRCI)ports.h | $(PATHB)
+	$(CC) $(CFLAGS) -c $< -o $(PATHB)ports.o
+
 $(PATHB)kernel.o : $(SRCS)kernel.c | $(PATHB)
 	$(CC) $(CFLAGS) -c $< -o $(PATHB)kernel.o
 
-$(PATHB)kernel.elf : $(PATHB)kernel.o $(PATHB)console.o
-	ld -m elf_i386 -e kernel -Ttext 0x9000 -o $@ $(PATHB)kernel.o $(PATHB)console.o
+$(PATHB)kernel.elf : $(PATHB)kernel.o $(PATHB)console.o $(PATHB)ports.o
+	ld -m elf_i386 -e kernel -Ttext 0x9000 -o $@ $(PATHB)kernel.o $(PATHB)console.o $(PATHB)ports.o
 
 $(IMAGE): $(BIN) | $(PATHR)
 	cat $(BIN) > $(IMAGE)

@@ -11,6 +11,8 @@
 #include <stdint.h>
 
 void cls(void);
+void cursor_home(void);
 size_t print(const char*);
+size_t puts(const char*);
 
 #endif /* !BLONK_CONSOLE_H */

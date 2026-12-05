@@ -103,15 +103,18 @@ drive_reset:
   ret
 
 ; ----------------------------------------------------------------------
-; Charger un secteur
+; Charger deux secteurs à partir de cl
 ;
-; cl    - secteur (1 - 63)
+; FIXME: on lit toujours 2 secteurs, quel que soit le segment. Il faudra
+; lire le nombre de secteurs réellement occupés dès que le kernel grossira.
+;
+; cl    - secteur de départ (1 - 63)
 ; es:bx - adresse du buffer
 ;
 read_sector:
   call drive_reset
   mov ah, 0x02
-  mov al, 1    ; 1 seul secteur
+  mov al, 2    ; 2 secteurs FIXME hack provisoire
   mov ch, 0    ; cylindre
   mov dh, 0    ; tête
   mov dl, [BOOT_DRIVE]

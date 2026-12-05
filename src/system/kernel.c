@@ -3,6 +3,8 @@
 void kernel(void)
 {
   cls();
-  print("BLONK! 0.0.13");
+  puts("BLONK! 0.0.14");
+  puts("Type help if you are lost.");
+  print("> ");
   for(;;);
 }

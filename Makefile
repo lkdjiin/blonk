@@ -1,5 +1,6 @@
 AS = nasm
-CC = gcc
+CC = i686-elf-gcc
+LINK = i686-elf-ld
 AFLAGS = -isrc/includes/ -f bin
 CFLAGS = -Isrc/includes -ffreestanding -fno-pie -fno-asynchronous-unwind-tables -m32 -Wall -Wextra -Werror
 MKDIR = mkdir -p
@@ -35,7 +36,7 @@ $(PATHB)kernel.o : $(SRCS)kernel.c | $(PATHB)
 	$(CC) $(CFLAGS) -c $< -o $(PATHB)kernel.o
 
 $(PATHB)kernel.elf : $(PATHB)kernel.o $(PATHB)console.o $(PATHB)ports.o
-	ld -m elf_i386 -e kernel -Ttext 0x9000 -o $@ $(PATHB)kernel.o $(PATHB)console.o $(PATHB)ports.o
+	$(LINK) -T src/link.ld -o $@ $(PATHB)kernel.o $(PATHB)console.o $(PATHB)ports.o
 
 $(IMAGE): $(BIN) | $(PATHR)
 	cat $(BIN) > $(IMAGE)

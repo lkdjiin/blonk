@@ -1,5 +1,4 @@
 #include "console.h"
-#include "ports.h"
 
 // Position du curseur dans l'écran, de 0 (coin supérieur gauche) à
 // 1999 (coin inférieur droit).

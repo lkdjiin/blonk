@@ -9,6 +9,7 @@
 
 #include <stddef.h>
 #include <stdint.h>
+#include "ports.h"
 
 void cls(void);
 void cursor_home(void);

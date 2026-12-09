@@ -32,11 +32,14 @@ $(PATHB)console.o : $(SRCD)console.c $(SRCI)console.h | $(PATHB)
 $(PATHB)ports.o : $(SRCD)ports.c $(SRCI)ports.h | $(PATHB)
 	$(CC) $(CFLAGS) -c $< -o $(PATHB)ports.o
 
+$(PATHB)idt.o : $(SRCS)idt.c $(SRCI)idt.h | $(PATHB)
+	$(CC) $(CFLAGS) -c $< -o $(PATHB)idt.o
+
 $(PATHB)kernel.o : $(SRCS)kernel.c | $(PATHB)
 	$(CC) $(CFLAGS) -c $< -o $(PATHB)kernel.o
 
-$(PATHB)kernel.elf : $(PATHB)kernel.o $(PATHB)console.o $(PATHB)ports.o
-	$(LINK) -T src/link.ld -o $@ $(PATHB)kernel.o $(PATHB)console.o $(PATHB)ports.o
+$(PATHB)kernel.elf : $(PATHB)kernel.o $(PATHB)console.o $(PATHB)ports.o $(PATHB)idt.o
+	$(LINK) -T src/link.ld -o $@ $(PATHB)kernel.o $(PATHB)console.o $(PATHB)ports.o $(PATHB)idt.o
 
 $(IMAGE): $(BIN) | $(PATHR)
 	cat $(BIN) > $(IMAGE)

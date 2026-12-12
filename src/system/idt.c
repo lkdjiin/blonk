@@ -1,5 +1,18 @@
 #include "idt.h"
 
+__attribute__((aligned(0x10))) idt_entry_t idt[IDT_SIZE];
+
+
+[[maybe_unused]] static void idt_set_entry(int n, uint32_t handler)
+{
+  idt[n].low_offset = handler & 0xffff;
+  idt[n].selector = 0x08;
+  idt[n].always0 = 0;
+  idt[n].flags = 0x8e;
+  idt[n].high_offset = (handler & 0xffff0000) >> 16;
+}
+
+
 void idt_init(void)
 {
   // Initialisation de la reprogrammation des deux PIC
@@ -17,4 +30,10 @@ void idt_init(void)
   // Masquer les interruptions
   port_write_8(PIC1_DATA, 0xff);
   port_write_8(PIC2_DATA, 0xff);
+
+  // Remplir la table IDT
+  idtr_t idtr;
+  idtr.limit = sizeof(idt_entry_t) * IDT_SIZE - 1;
+  idtr.base = (uint32_t)idt;
+  load_idt(&idtr);
 }

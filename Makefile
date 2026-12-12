@@ -2,6 +2,7 @@ AS = nasm
 CC = i686-elf-gcc
 LINK = i686-elf-ld
 AFLAGS = -isrc/includes/ -f bin
+A32FLAGS = -isrc/includes/ -f elf32
 CFLAGS = -Isrc/includes -ffreestanding -fno-pie -fno-asynchronous-unwind-tables -m32 -Wall -Wextra -Werror
 MKDIR = mkdir -p
 
@@ -26,6 +27,9 @@ $(PATHB)boot.o : $(SRCB)boot.nasm $(SRCI)constants.nasm | $(PATHB)
 $(PATHB)loader.o : $(SRCB)loader.nasm $(SRCI)constants.nasm | $(PATHB)
 	$(AS) $(AFLAGS) -o $@ $<
 
+$(PATHB)kernal.o : $(SRCS)kernal.nasm $(SRCI)constants.nasm | $(PATHB)
+	$(AS) $(A32FLAGS) -o $@ $<
+
 $(PATHB)console.o : $(SRCD)console.c $(SRCI)console.h | $(PATHB)
 	$(CC) $(CFLAGS) -c $< -o $(PATHB)console.o
 
@@ -38,8 +42,8 @@ $(PATHB)idt.o : $(SRCS)idt.c $(SRCI)idt.h | $(PATHB)
 $(PATHB)kernel.o : $(SRCS)kernel.c | $(PATHB)
 	$(CC) $(CFLAGS) -c $< -o $(PATHB)kernel.o
 
-$(PATHB)kernel.elf : $(PATHB)kernel.o $(PATHB)console.o $(PATHB)ports.o $(PATHB)idt.o
-	$(LINK) -T src/link.ld -o $@ $(PATHB)kernel.o $(PATHB)console.o $(PATHB)ports.o $(PATHB)idt.o
+$(PATHB)kernel.elf : $(PATHB)kernel.o $(PATHB)console.o $(PATHB)ports.o $(PATHB)idt.o $(PATHB)kernal.o
+	$(LINK) -T src/link.ld -o $@ $(PATHB)kernel.o $(PATHB)console.o $(PATHB)ports.o $(PATHB)idt.o $(PATHB)kernal.o
 
 $(IMAGE): $(BIN) | $(PATHR)
 	cat $(BIN) > $(IMAGE)

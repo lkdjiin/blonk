@@ -39,11 +39,14 @@ $(PATHB)ports.o : $(SRCD)ports.c $(SRCI)ports.h | $(PATHB)
 $(PATHB)idt.o : $(SRCS)idt.c $(SRCI)idt.h | $(PATHB)
 	$(CC) $(CFLAGS) -c $< -o $(PATHB)idt.o
 
+$(PATHB)keyboard.o : $(SRCD)keyboard.c $(SRCI)keyboard.h | $(PATHB)
+	$(CC) $(CFLAGS) -c $< -o $(PATHB)keyboard.o
+
 $(PATHB)kernel.o : $(SRCS)kernel.c | $(PATHB)
 	$(CC) $(CFLAGS) -c $< -o $(PATHB)kernel.o
 
-$(PATHB)kernel.elf : $(PATHB)kernel.o $(PATHB)console.o $(PATHB)ports.o $(PATHB)idt.o $(PATHB)kernal.o
-	$(LINK) -T src/link.ld -o $@ $(PATHB)kernel.o $(PATHB)console.o $(PATHB)ports.o $(PATHB)idt.o $(PATHB)kernal.o
+$(PATHB)kernel.elf : $(PATHB)kernel.o $(PATHB)console.o $(PATHB)ports.o $(PATHB)idt.o $(PATHB)kernal.o $(PATHB)keyboard.o
+	$(LINK) -T src/link.ld -o $@ $(PATHB)kernel.o $(PATHB)console.o $(PATHB)ports.o $(PATHB)idt.o $(PATHB)kernal.o $(PATHB)keyboard.o
 
 $(IMAGE): $(BIN) | $(PATHR)
 	cat $(BIN) > $(IMAGE)

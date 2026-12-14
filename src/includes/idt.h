@@ -19,6 +19,8 @@ typedef struct {
 } __attribute__((packed)) idtr_t;
 
 void idt_init(void);
+extern void keyboard_handler(void);
+extern void spurious_handler(void);
 extern void load_idt(idtr_t*);
 
 #endif // !BLONK_IDT_H

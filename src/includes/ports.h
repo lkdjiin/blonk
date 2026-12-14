@@ -12,6 +12,7 @@
 #define PIC2_COMMAND         0xa0
 #define PIC2_DATA            0xa1
 
+uint8_t port_read_8(uint16_t);
 void port_write_8(uint16_t, uint8_t);
 
 #endif // !BLONK_PORTS_H

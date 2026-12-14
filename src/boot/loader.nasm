@@ -67,8 +67,7 @@ scan_segments:
   jnz scan_segments
 
 ; Il faudrait maintenant regarder la taille du programme et charger les
-; autres secteurs si besoin. Mais actuellement on sait que le programme
-; tient dans un seul secteur. Alors ça peut encore attendre…
+; autres secteurs si besoin.
 
 
 ; ----------------------------------------------------------------------
@@ -105,7 +104,7 @@ drive_reset:
 ; ----------------------------------------------------------------------
 ; Charger deux secteurs à partir de cl
 ;
-; FIXME: on lit toujours 2 secteurs, quel que soit le segment. Il faudra
+; FIXME: on lit toujours 3 secteurs, quel que soit le segment. Il faudra
 ; lire le nombre de secteurs réellement occupés dès que le kernel grossira.
 ;
 ; cl    - secteur de départ (1 - 63)
@@ -114,7 +113,7 @@ drive_reset:
 read_sector:
   call drive_reset
   mov ah, 0x02
-  mov al, 2    ; 2 secteurs FIXME hack provisoire
+  mov al, 3    ; 3 secteurs FIXME hack provisoire
   mov ch, 0    ; cylindre
   mov dh, 0    ; tête
   mov dl, [BOOT_DRIVE]

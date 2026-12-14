@@ -15,6 +15,10 @@ __attribute__((aligned(0x10))) idt_entry_t idt[IDT_SIZE];
 
 void idt_init(void)
 {
+  idt_set_entry(0x21, (uint32_t)keyboard_handler);
+  idt_set_entry(0x27, (uint32_t)spurious_handler);
+  idt_set_entry(0x2f, (uint32_t)spurious_handler);
+
   // Initialisation de la reprogrammation des deux PIC
   port_write_8(PIC1_COMMAND, 0x11);
   port_write_8(PIC2_COMMAND, 0x11);

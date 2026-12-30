@@ -1,4 +1,5 @@
 #include "keyboard.h"
+#include "azerty.h"
 
 void keyboard_init(void)
 {
@@ -8,10 +9,20 @@ void keyboard_init(void)
 
 void keyboard_handler_main(void)
 {
-  [[maybe_unused]] uint8_t scan_code = port_read_8(KEYBOARD_DATA_PORT);
+  char ch[] = " ";
+  uint8_t status = port_read_8(KEYBOARD_STATUS_PORT);
 
-  print("*");
+  if (!(status & 1)) { // Le buffer clavier est vide
+    port_write_8(PIC1_COMMAND, 0x20); // Fin de l'interruption
+    return;
+  }
 
-  // Fin de l'interruption
-  port_write_8(PIC1_COMMAND, 0x20);
+  uint8_t scan_code = port_read_8(KEYBOARD_DATA_PORT);
+  port_write_8(PIC1_COMMAND, 0x20); // Fin de l'interruption
+
+  if (scan_code > 127) {
+    return;
+  }
+  ch[0] = keymap[scan_code];
+  print(ch);
 }

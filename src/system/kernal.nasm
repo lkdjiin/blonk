@@ -8,9 +8,21 @@ extern keyboard_handler_main
 ; ----------------------------------------------------------------------
 ;
 keyboard_handler:
-  ; FIXME Il faudra sauvegarder les registres avant l'appel, et les
-  ; restaurer après. C'est acceptable pour cette étape.
+  pusha
+  mov ax, ds
+  push eax
+  mov ax, 0x10
+  mov ds, ax
+  mov es, ax
+  mov fs, ax
+  mov gs, ax
   call keyboard_handler_main
+  pop eax
+  mov ds, ax
+  mov es, ax
+  mov fs, ax
+  mov gs, ax
+  popa
   iretd
 
 

@@ -6,7 +6,7 @@ void kernel(void)
   keyboard_init();
 
   cls();
-  puts("BLONK! 0.0.18");
+  puts("BLONK! 0.0.19");
   puts("Type help if you are lost.");
   print("> ");
   for(;;);
